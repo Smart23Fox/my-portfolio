@@ -37,7 +37,10 @@ class Project:
         object.__setattr__(self, "technologies", technologies)
 
         if self.repository_url is not None:
-            if not isinstance(self.repository_url, str):
+            if (
+                not isinstance(self.repository_url, str)
+                or any(character.isspace() for character in self.repository_url)
+            ):
                 raise ValueError("Repository URL must be an absolute HTTP(S) URL.")
             parsed_url = urlsplit(self.repository_url)
             try:
@@ -52,6 +55,5 @@ class Project:
                 or not hostname
                 or parsed_url.username is not None
                 or parsed_url.password is not None
-                or any(character.isspace() for character in hostname)
             ):
                 raise ValueError("Repository URL must be an absolute HTTP(S) URL.")
