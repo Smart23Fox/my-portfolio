@@ -33,7 +33,11 @@ def test_project_normalizes_mutable_technologies_input():
     ("field_values", "message"),
     [
         ({"name": " "}, "Project name"),
+        ({"name": None}, "Project name"),
+        ({"name": 42}, "Project name"),
         ({"description": ""}, "Project description"),
+        ({"description": None}, "Project description"),
+        ({"description": 42}, "Project description"),
         ({"technologies": ()}, "at least one"),
         ({"technologies": ("Python", " ")}, "at least one"),
         ({"technologies": ("Python", 42)}, "at least one"),
@@ -52,7 +56,10 @@ def test_project_rejects_incomplete_details(field_values, message):
         Project(**values)
 
 
-@pytest.mark.parametrize("url", ["github.com/example/repo", "ftp://example.com/repo"])
+@pytest.mark.parametrize(
+    "url",
+    ["github.com/example/repo", "ftp://example.com/repo", 123],
+)
 def test_project_rejects_invalid_repository_url(url):
     with pytest.raises(ValueError, match="absolute HTTP"):
         Project(

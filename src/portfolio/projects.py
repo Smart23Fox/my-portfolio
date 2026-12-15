@@ -14,11 +14,11 @@ class Project:
     repository_url: str | None = None
 
     def __post_init__(self) -> None:
-        """Reject incomplete details and defensively freeze technologies."""
-        if not self.name.strip():
-            raise ValueError("Project name must not be empty.")
-        if not self.description.strip():
-            raise ValueError("Project description must not be empty.")
+        """Validate field types and values, then defensively freeze technologies."""
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError("Project name must be a non-empty string.")
+        if not isinstance(self.description, str) or not self.description.strip():
+            raise ValueError("Project description must be a non-empty string.")
 
         if isinstance(self.technologies, (str, bytes)):
             raise ValueError("Technologies must be a sequence of non-empty strings.")
@@ -37,6 +37,8 @@ class Project:
         object.__setattr__(self, "technologies", technologies)
 
         if self.repository_url is not None:
+            if not isinstance(self.repository_url, str):
+                raise ValueError("Repository URL must be an absolute HTTP(S) URL.")
             parsed_url = urlsplit(self.repository_url)
             if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc:
                 raise ValueError("Repository URL must be an absolute HTTP(S) URL.")
