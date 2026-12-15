@@ -68,6 +68,8 @@ def test_project_rejects_incomplete_details(field_values, message):
         "https://bad host/repo",
         "https://user@example.com/repo",
         "https://user:secret@example.com/repo",
+        "https://example.com/repo name",
+        "https://example.com/repo\n",
     ],
 )
 def test_project_rejects_invalid_repository_url(url):
