@@ -50,6 +50,8 @@ class Project:
             if (
                 parsed_url.scheme not in {"http", "https"}
                 or not hostname
+                or parsed_url.username is not None
+                or parsed_url.password is not None
                 or any(character.isspace() for character in hostname)
             ):
                 raise ValueError("Repository URL must be an absolute HTTP(S) URL.")
