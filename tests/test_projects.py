@@ -58,7 +58,15 @@ def test_project_rejects_incomplete_details(field_values, message):
 
 @pytest.mark.parametrize(
     "url",
-    ["github.com/example/repo", "ftp://example.com/repo", 123],
+    [
+        "github.com/example/repo",
+        "ftp://example.com/repo",
+        123,
+        "https:///repo",
+        "https://example.com:invalid/repo",
+        "https://example.com:99999/repo",
+        "https://bad host/repo",
+    ],
 )
 def test_project_rejects_invalid_repository_url(url):
     with pytest.raises(ValueError, match="absolute HTTP"):
