@@ -40,5 +40,16 @@ class Project:
             if not isinstance(self.repository_url, str):
                 raise ValueError("Repository URL must be an absolute HTTP(S) URL.")
             parsed_url = urlsplit(self.repository_url)
-            if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc:
+            try:
+                hostname = parsed_url.hostname
+                parsed_url.port  # Access validates that the port is numeric and in range.
+            except ValueError as exc:
+                raise ValueError(
+                    "Repository URL must be an absolute HTTP(S) URL."
+                ) from exc
+            if (
+                parsed_url.scheme not in {"http", "https"}
+                or not hostname
+                or any(character.isspace() for character in hostname)
+            ):
                 raise ValueError("Repository URL must be an absolute HTTP(S) URL.")
