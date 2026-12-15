@@ -14,15 +14,27 @@ class Project:
     repository_url: str | None = None
 
     def __post_init__(self) -> None:
-        """Reject incomplete project details and malformed repository URLs."""
+        """Reject incomplete details and defensively freeze technologies."""
         if not self.name.strip():
             raise ValueError("Project name must not be empty.")
         if not self.description.strip():
             raise ValueError("Project description must not be empty.")
-        if not self.technologies or any(
-            not technology.strip() for technology in self.technologies
+
+        if isinstance(self.technologies, (str, bytes)):
+            raise ValueError("Technologies must be a sequence of non-empty strings.")
+        try:
+            technologies = tuple(self.technologies)
+        except TypeError as exc:
+            raise ValueError(
+                "Technologies must be a sequence of non-empty strings."
+            ) from exc
+
+        if not technologies or any(
+            not isinstance(technology, str) or not technology.strip()
+            for technology in technologies
         ):
             raise ValueError("Provide at least one non-empty technology.")
+        object.__setattr__(self, "technologies", technologies)
 
         if self.repository_url is not None:
             parsed_url = urlsplit(self.repository_url)

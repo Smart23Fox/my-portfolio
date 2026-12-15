@@ -15,6 +15,20 @@ def test_project_accepts_valid_details():
     assert project.technologies == ("Python", "FastAPI", "pytest")
 
 
+def test_project_normalizes_mutable_technologies_input():
+    technologies = ["Python", "FastAPI"]
+    project = Project(
+        name="Example",
+        description="An example project.",
+        technologies=technologies,
+    )
+
+    technologies.append("pytest")
+
+    assert project.technologies == ("Python", "FastAPI")
+    assert isinstance(project.technologies, tuple)
+
+
 @pytest.mark.parametrize(
     ("field_values", "message"),
     [
@@ -22,6 +36,8 @@ def test_project_accepts_valid_details():
         ({"description": ""}, "Project description"),
         ({"technologies": ()}, "at least one"),
         ({"technologies": ("Python", " ")}, "at least one"),
+        ({"technologies": ("Python", 42)}, "at least one"),
+        ({"technologies": "Python"}, "sequence"),
     ],
 )
 def test_project_rejects_incomplete_details(field_values, message):
