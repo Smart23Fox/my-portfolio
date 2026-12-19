@@ -42,8 +42,8 @@ class Project:
                 or any(character.isspace() for character in self.repository_url)
             ):
                 raise ValueError("Repository URL must be an absolute HTTP(S) URL.")
-            parsed_url = urlsplit(self.repository_url)
             try:
+                parsed_url = urlsplit(self.repository_url)
                 hostname = parsed_url.hostname
                 parsed_url.port  # Access validates that the port is numeric and in range.
             except ValueError as exc:
